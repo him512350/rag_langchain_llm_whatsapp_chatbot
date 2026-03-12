@@ -2,6 +2,9 @@
 
 An intelligent, WhatsApp-based chatbot ("PriceGor") built with NestJS that helps users find and compare supermarket prices in Hong Kong. This project demonstrates a complete end-to-end integration of **RAG (Retrieval-Augmented Generation)**, **LangChain**, **Large Language Models (LLM)**, **Agentic AI concepts**, and the **WhatsApp Cloud API**.
 
+<img src="./assets/demo.png" alt="WhatsApp Chatbot Demo" width="350"/>
+
+
 ## 🌟 Core Technologies
 
 - **Framework**: Node.js / NestJS
