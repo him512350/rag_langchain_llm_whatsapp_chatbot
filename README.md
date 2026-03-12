@@ -19,23 +19,26 @@ An intelligent, WhatsApp-based chatbot ("PriceGor") built with NestJS that helps
 
 The system operates as an **AI Agent pipeline**. Here is the step-by-step technical algorithm when a user interacts with the bot:
 
-1. **Message Reception (WhatsApp API)**: 
+1. **Data Ingestion (Daily Cron)**:
+   Every day at 9:00 AM, the `ScraperService` runs a cron job to automatically fetch the latest supermarket price JSON data from the HK Government's (`consumer.org.hk`) public open data API. This fresh data is upserted into MongoDB, acting as the foundation for the Price Watch system.
+
+2. **Message Reception (WhatsApp API)**: 
    A user sends a message via WhatsApp (e.g., "how much is Coca Cola?"). Meta's servers trigger a webhook POST request to the `/whatsapp/webhook` endpoint.
    
-2. **Intent & Vectorization (Agentic Input Process)**: 
+3. **Intent & Vectorization (Agentic Input Process)**: 
    The application intercepts the text. The `AiService` uses LangChain's *OpenAIEmbeddings* to convert the user's natural language string into a high-dimensional mathematical vector representing its semantic meaning.
 
-3. **Retrieval (RAG - Phase 1)**: 
+4. **Retrieval (RAG - Phase 1)**: 
    The `PricesService` queries the MongoDB database. Instead of a basic keyword search, it performs a `$vectorSearch` comparing the user's input vector against the pre-calculated `embedding` field of all daily-scraped supermarket items. It retrieves the top 10 most contextually relevant products.
    *(Fallback: If vector search fails, it degrades gracefully to a traditional Regex text search).*
 
-4. **Context Construction (RAG - Phase 2)**: 
+5. **Context Construction (RAG - Phase 2)**: 
    The retrieved product data (JSON objects containing brands, prices, and categories) is converted into a raw string to serve as "Background Context".
 
-5. **Generation & Agent Persona (LLM via LangChain)**: 
+6. **Generation & Agent Persona (LLM via LangChain)**: 
    The AI acts as an Agent configured with a specific persona ("PriceGor, a smart HK Supermarket expert"). Using `ChatPromptTemplate`, the dynamic Context and the User's Original Question are injected into the prompt. The `ChatOpenAI` LLM evaluates the context, applies logic (e.g., comparing prices, identifying exact vs. similar matches), and generates a human-readable response in Traditional Chinese.
 
-6. **Delivery**: 
+7. **Delivery**: 
    The generated text is passed to the `WhatsappService`, which uses the Meta Graph API to send the final reply back to the user's WhatsApp.
 
 ---
